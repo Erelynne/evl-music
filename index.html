@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d1a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>evl — Music Sanctuary</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='28' cy='34' r='24' fill='%230b0c12' stroke='%23ffffff' stroke-opacity='0.3' stroke-width='2'/%3E%3Ccircle cx='28' cy='34' r='16' fill='none' stroke='%23ffffff' stroke-opacity='0.16' stroke-width='1.2'/%3E%3Ccircle cx='28' cy='34' r='8' fill='%237b93ff'/%3E%3Ccircle cx='28' cy='34' r='2.8' fill='%230b0c12'/%3E%3Ccircle cx='52' cy='12' r='4.5' fill='%23e5e7eb'/%3E%3Cpath d='M52 12 L48 34 L41 42' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='36' y='39' width='7' height='10' rx='2' transform='rotate(32 39 44)' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sacramento&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=3" />
+  <style>
+    body.is-splashing .mobile-shell { opacity: 0; transform: scale(0.985); pointer-events: none; }
+    .welcome-splash { position: fixed; inset: 0; z-index: 99999; display: grid; place-items: center; background: #05060c; overflow: hidden; }
+  </style>
+</head>
+<body data-mood-aura="chill" class="is-splashing">
+  <!-- Apple-style "welcome to evl" Startup Splash -->
+  <div id="evl-welcome-splash" class="welcome-splash" aria-label="welcome to evl">
+    <div class="welcome-aura" aria-hidden="true"></div>
+    <div class="welcome-content">
+      <span class="welcome-script">welcome to evl</span>
+    </div>
+  </div>
+
+  <!-- Living Aura + Particle Canvas -->
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="aura-layer"></div>
+    <div class="fluid-art-layer">
+      <img id="bg-cover-1" class="fluid-art-img" src="" alt="" />
+    </div>
+    <canvas id="effects-canvas"></canvas>
+    <div class="ambient-scrim"></div>
+  </div>
+
+  <!-- Drag & Drop Overlay -->
+  <div id="drop-overlay" class="drop-overlay" aria-hidden="true">
+    <div class="drop-card quartz-card">
+      <span class="serif-display">evl</span>
+      <h2>Thả nhạc vào không gian của cậu</h2>
+      <p>MP3, FLAC, WAV, M4A — giữ trọn chất lượng gốc</p>
+    </div>
+  </div>
+
+  <!-- Mobile App Shell -->
+  <div class="mobile-shell">
+    <main class="tab-stage">
+      <!-- ==================== TAB 1: TRANG CHỦ ==================== -->
+      <section class="tab-view active" id="view-home" aria-label="Trang chủ">
+        <header class="evl-header">
+          <div class="brand-lockup">
+            <span class="vinyl-app-icon" aria-hidden="true">
+              <svg viewBox="0 0 44 44" width="36" height="36">
+                <!-- Spinning Black Vinyl Disc -->
+                <g class="turntable-disc-g">
+                  <circle cx="19" cy="24" r="16.5" fill="#090a0f" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" />
+                  <circle cx="19" cy="24" r="12.5" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="0.8" />
+                  <circle cx="19" cy="24" r="9" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="0.8" />
+                  <circle cx="19" cy="24" r="5.4" fill="var(--accent-1)" />
+                  <circle cx="19" cy="24" r="1.9" fill="#090a0f" />
+                </g>
+                <!-- Tonearm (Cần kim đĩa than đặt lên đĩa) -->
+                <g class="turntable-arm-g">
+                  <circle cx="36" cy="9" r="3.2" fill="rgba(255,255,255,0.9)" stroke="#090a0f" stroke-width="0.8" />
+                  <path d="M36 9 L33.5 23.5 L28.5 29" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  <rect x="25.2" y="27.2" width="4.4" height="6.8" rx="1.4" transform="rotate(34 27.4 30.6)" fill="#ffffff" />
+                </g>
+              </svg>
+            </span>
+            <h1 class="brand-handwritten">evl</h1>
+          </div>
+          <button id="btn-quick-add" class="quartz-icon-btn" type="button" aria-label="Thêm nhạc từ máy hoặc dán link" title="Thêm nhạc">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </button>
+        </header>
+
+        <!-- Clean Quartz Search Bar -->
+        <form id="search-form" class="quartz-search">
+          <svg class="icon-sm search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Tìm bài hát"
+            aria-label="Tìm bài hát"
+            autocomplete="off"
+          />
+          <button id="btn-clear-search" class="clear-btn hidden" type="button" aria-label="Xóa">✕</button>
+          <button type="submit" class="search-go-btn">Tìm</button>
+        </form>
+
+        <!-- Search Results (shown when searching) -->
+        <div id="search-results-section" class="home-section hidden">
+          <div class="section-head">
+            <h2 id="search-results-title">Kết quả tìm kiếm</h2>
+            <span class="badge-soft" id="home-provider-badge">YouTube</span>
+          </div>
+          <ul id="search-results" class="evl-track-list" role="list"></ul>
+        </div>
+
+        <!-- Default Home Feed (Clean 2AM Chill Aesthetic) -->
+        <div id="home-feed">
+          <!-- Minimal Genre Pills -->
+          <div class="filter-row" id="home-genre-row" role="tablist" aria-label="Thể loại nhạc">
+            <button type="button" class="evl-chip active" data-home-genre="lofi" role="tab" aria-selected="true">Late Night</button>
+            <button type="button" class="evl-chip" data-home-genre="vpop" role="tab" aria-selected="false">V-Pop</button>
+            <button type="button" class="evl-chip" data-home-genre="usuk" role="tab" aria-selected="false">US-UK</button>
+            <button type="button" class="evl-chip" data-home-genre="kpop" role="tab" aria-selected="false">K-Pop</button>
+            <button type="button" class="evl-chip" data-home-genre="ballad" role="tab" aria-selected="false">Ballad</button>
+          </div>
+
+          <!-- Curated Carousel 1 (Bài hát nghe gần đây) -->
+          <div class="home-section">
+            <div class="section-head">
+              <h2 id="home-rail-1-title">Bài hát nghe gần đây</h2>
+              <span class="section-sub" id="home-rail-1-sub">Chạm để nghe tiếp</span>
+            </div>
+            <div id="featured-cards" class="cards-rail"></div>
+          </div>
+
+          <!-- Curated Carousel 2 -->
+          <div class="home-section">
+            <div class="section-head">
+              <h2 id="home-rail-2-title">Đang Hot Gen Z</h2>
+              <button id="btn-home-shuffle" class="text-action" type="button">Ngẫu nhiên</button>
+            </div>
+            <div id="global-cards" class="cards-rail"></div>
+          </div>
+
+          <!-- Compact List -->
+          <div class="home-section">
+            <div class="section-head">
+              <h2 id="home-list-title">Tuyển chọn cho cậu</h2>
+            </div>
+            <ul id="home-track-list" class="evl-track-list" role="list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: THƯ VIỆN ==================== -->
+      <section class="tab-view" id="view-library" aria-label="Thư viện">
+        <header class="evl-header">
+          <h1 class="page-serif">Thư viện</h1>
+          <button id="btn-lib-add" class="quartz-pill-btn" type="button">
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>Thêm nhạc</span>
+          </button>
+        </header>
+
+        <input id="file-input" type="file" accept="audio/*" multiple hidden />
+        <input id="folder-input" type="file" webkitdirectory directory multiple hidden />
+
+        <!-- Custom Playlists Rail -->
+        <div class="playlists-section">
+          <div class="section-head">
+            <h2 id="playlists-heading">Playlist của cậu</h2>
+            <button id="btn-new-playlist" class="text-action" type="button">+ Tạo mới</button>
+          </div>
+          <div id="playlists-rail" class="playlists-rail"></div>
+        </div>
+
+        <div class="filter-row" id="library-filters" role="tablist" aria-label="Lọc thư viện">
+          <button type="button" class="evl-chip active" data-filter="all" role="tab" aria-selected="true">Tất cả</button>
+          <button type="button" class="evl-chip" data-filter="liked" role="tab" aria-selected="false">Yêu thích</button>
+          <button type="button" class="evl-chip" data-filter="spotify" role="tab" aria-selected="false">Spotify</button>
+          <button type="button" class="evl-chip" data-filter="soundcloud" role="tab" aria-selected="false">SoundCloud</button>
+          <button type="button" class="evl-chip" data-filter="youtube" role="tab" aria-selected="false">YouTube</button>
+          <button type="button" class="evl-chip" data-filter="local" role="tab" aria-selected="false">File máy</button>
+        </div>
+
+        <ul id="library-track-list" class="evl-track-list" role="list"></ul>
+      </section>
+
+      <!-- ==================== TAB 3: CÀI ĐẶT (DRILL-DOWN MENU + SUB-PAGES) ==================== -->
+      <section class="tab-view" id="view-settings" aria-label="Cài đặt">
+        <!-- Main Settings Menu List -->
+        <div id="settings-menu-page" class="settings-subpage active">
+          <header class="evl-header">
+            <h1 class="page-serif">Cài đặt</h1>
+            <span class="badge-soft">evl</span>
+          </header>
+
+          <div class="settings-menu-list quartz-card">
+            <button type="button" class="settings-row-btn" data-settings-open="audio">
+              <span class="row-ico ico-audio" aria-hidden="true">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4" />
+                </svg>
+              </span>
+              <span class="row-text">
+                <strong>Chất lượng âm thanh & EQ</strong>
+                <span id="summary-audio">Hi-Fi • 48 kHz DSP</span>
+              </span>
+              <span class="row-chev" aria-hidden="true">›</span>
+            </button>
+
+            <button type="button" class="settings-row-btn" data-settings-open="effects">
+              <span class="row-ico ico-effects" aria-hidden="true">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+                </svg>
+              </span>
+              <span class="row-text">
+                <strong>Không gian & Hiệu ứng</strong>
+                <span id="summary-effects">Starry • Bo góc 18px</span>
+              </span>
+              <span class="row-chev" aria-hidden="true">›</span>
+            </button>
+
+            <button type="button" class="settings-row-btn" data-settings-open="sources">
+              <span class="row-ico ico-sources" aria-hidden="true">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" /><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                </svg>
+              </span>
+              <span class="row-text">
+                <strong>Nguồn nhạc & API</strong>
+                <span id="summary-sources">Spotify • YouTube • SoundCloud</span>
+              </span>
+              <span class="row-chev" aria-hidden="true">›</span>
+            </button>
+
+            <button type="button" class="settings-row-btn" data-settings-open="wrapped">
+              <span class="row-ico ico-wrapped" aria-hidden="true">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 3v18h18" /><path d="m19 9-5 5-4-4-3 3" />
+                </svg>
+              </span>
+              <span class="row-text">
+                <strong>evl Wrapped</strong>
+                <span id="summary-wrapped">Thống kê gu nghe của cậu</span>
+              </span>
+              <span class="row-chev" aria-hidden="true">›</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- SUB-PAGE 1: CHẤT LƯỢNG ÂM THANH & EQ -->
+        <div id="settings-page-audio" class="settings-subpage">
+          <div class="subpage-header">
+            <button type="button" class="back-pill-btn" data-settings-back>‹ Cài đặt</button>
+            <h2>Chất lượng âm thanh</h2>
+            <span style="width:68px" aria-hidden="true"></span>
+          </div>
+
+          <div class="quartz-card settings-card">
+            <div class="card-head-row">
+              <div>
+                <h3>Audio Lab Pro</h3>
+                <span class="card-sub" id="lab-sr-badge">48 kHz • Hi-Fi DSP</span>
+              </div>
+              <label class="evl-switch" title="Hi-Fi Limiter chống vỡ tiếng">
+                <input type="checkbox" id="chk-limiter" checked />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+
+            <div class="lab-presets-row" role="radiogroup" aria-label="Preset âm thanh">
+              <button type="button" class="evl-chip active" data-eq="hifi" role="radio" aria-checked="true">Hi-Fi</button>
+              <button type="button" class="evl-chip" data-eq="balanced" role="radio" aria-checked="false">Phẳng</button>
+              <button type="button" class="evl-chip" data-eq="bass" role="radio" aria-checked="false">Deep Bass</button>
+              <button type="button" class="evl-chip" data-eq="spatial" role="radio" aria-checked="false">Airy</button>
+              <button type="button" class="evl-chip" data-eq="warm" role="radio" aria-checked="false">Warm</button>
+            </div>
+
+            <div class="eq-graph-box">
+              <div class="eq-graph-head">
+                <span>ĐÁP ỨNG TẦN SỐ</span>
+                <span id="eq-active-readout" class="eq-readout">Hi-Fi</span>
+              </div>
+              <svg id="eq-curve-svg" class="eq-curve-svg" viewBox="0 0 300 96" aria-hidden="true">
+                <line x1="0" y1="48" x2="300" y2="48" stroke="rgba(255,255,255,0.12)" stroke-dasharray="3 3" />
+                <path id="eq-curve-area" d="" fill="url(#eqGrad)" opacity="0.28" />
+                <path id="eq-curve-path" d="" fill="none" stroke="rgba(255,255,255,0.9)" stroke-width="2.2" stroke-linecap="round" />
+                <defs>
+                  <linearGradient id="eqGrad" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#ff7eb3" />
+                    <stop offset="50%" stop-color="#7c8cff" />
+                    <stop offset="100%" stop-color="#28d7b5" />
+                  </linearGradient>
+                </defs>
+                <g id="eq-curve-dots"></g>
+              </svg>
+              <div class="eq-bands">
+                <label class="eq-col"><span class="eq-val" data-eq-val="0">+2.5</span><input type="range" class="eq-slider" data-eq-band="0" min="-12" max="12" step="0.5" value="2.5" aria-label="60Hz" /><span class="eq-hz">60Hz</span></label>
+                <label class="eq-col"><span class="eq-val" data-eq-val="1">+1.0</span><input type="range" class="eq-slider" data-eq-band="1" min="-12" max="12" step="0.5" value="1" aria-label="230Hz" /><span class="eq-hz">230Hz</span></label>
+                <label class="eq-col"><span class="eq-val" data-eq-val="2">0.0</span><input type="range" class="eq-slider" data-eq-band="2" min="-12" max="12" step="0.5" value="0" aria-label="910Hz" /><span class="eq-hz">910Hz</span></label>
+                <label class="eq-col"><span class="eq-val" data-eq-val="3">+2.0</span><input type="range" class="eq-slider" data-eq-band="3" min="-12" max="12" step="0.5" value="2" aria-label="3.6k" /><span class="eq-hz">3.6k</span></label>
+                <label class="eq-col"><span class="eq-val" data-eq-val="4">+3.5</span><input type="range" class="eq-slider" data-eq-band="4" min="-12" max="12" step="0.5" value="3.5" aria-label="12k" /><span class="eq-hz">12k</span></label>
+              </div>
+            </div>
+            <p class="card-sub">EQ 5 dải tần & Limiter hoạt động trực tiếp trên file FLAC / WAV / MP3 trong máy.</p>
+          </div>
+
+          <!-- Smooth Mix / Crossfade & Autoplay Card -->
+          <div class="quartz-card settings-card">
+            <div class="setting-row">
+              <div class="setting-label">
+                <strong>Mix chuyển bài mượt (Crossfade)</strong>
+                <span>Hòa dần cuối bài này sang mở đầu bài sau</span>
+              </div>
+              <div class="segmented" id="crossfade-seg">
+                <button type="button" class="seg-btn" data-crossfade="0">Tắt</button>
+                <button type="button" class="seg-btn" data-crossfade="3">3s</button>
+                <button type="button" class="seg-btn active" data-crossfade="5">5s</button>
+                <button type="button" class="seg-btn" data-crossfade="8">8s</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-label">
+                <strong>Tự động phát vô tận (Autoplay)</strong>
+                <span>Hết hàng đợi tự tìm thêm bài cùng gu</span>
+              </div>
+              <label class="evl-switch" title="Bật/tắt Autoplay vô tận">
+                <input type="checkbox" id="chk-autoplay" checked />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-PAGE 2: KHÔNG GIAN & HIỆU ỨNG -->
+        <div id="settings-page-effects" class="settings-subpage">
+          <div class="subpage-header">
+            <button type="button" class="back-pill-btn" data-settings-back>‹ Cài đặt</button>
+            <h2>Không gian & Hiệu ứng</h2>
+            <span style="width:68px" aria-hidden="true"></span>
+          </div>
+
+          <div class="quartz-card settings-card">
+            <h3>Hiệu ứng nền sống động</h3>
+            <div class="themes-strip" id="themes-grid" role="radiogroup" aria-label="Chọn hiệu ứng nền">
+              <button class="theme-pill active" data-theme="starry" role="radio" aria-checked="true" type="button"><span class="theme-swatch preview-starry"></span><span>Starry</span></button>
+              <button class="theme-pill" data-theme="rain" role="radio" aria-checked="false" type="button"><span class="theme-swatch preview-rain"></span><span>Rain</span></button>
+              <button class="theme-pill" data-theme="sakura" role="radio" aria-checked="false" type="button"><span class="theme-swatch preview-sakura"></span><span>Sakura</span></button>
+              <button class="theme-pill" data-theme="snow" role="radio" aria-checked="false" type="button"><span class="theme-swatch preview-snow"></span><span>Snow</span></button>
+              <button class="theme-pill" data-theme="aurora" role="radio" aria-checked="false" type="button"><span class="theme-swatch preview-aurora"></span><span>Aurora</span></button>
+            </div>
+
+            <div class="radius-row">
+              <span class="radius-label">Bo góc ảnh bìa</span>
+              <input id="radius-slider" type="range" min="4" max="28" step="2" value="18" aria-label="Bo góc ảnh bìa" />
+              <strong id="radius-value">18px</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUB-PAGE 3: NGUỒN NHẠC & API -->
+        <div id="settings-page-sources" class="settings-subpage">
+          <div class="subpage-header">
+            <button type="button" class="back-pill-btn" data-settings-back>‹ Cài đặt</button>
+            <h2>Nguồn nhạc & API</h2>
+            <span style="width:68px" aria-hidden="true"></span>
+          </div>
+
+          <div class="quartz-card settings-card">
+            <div class="setting-row">
+              <div class="setting-label">
+                <strong>Kho tìm kiếm mặc định</strong>
+                <span id="search-provider-hint">Tìm full nhạc trên YouTube</span>
+              </div>
+              <div class="segmented" id="search-provider-seg">
+                <button type="button" class="seg-btn" data-search-provider="spotify">Spotify</button>
+                <button type="button" class="seg-btn active" data-search-provider="youtube">YouTube</button>
+                <button type="button" class="seg-btn" data-search-provider="audius">Audius</button>
+              </div>
+            </div>
+
+            <!-- Spotify Premium Card -->
+            <div class="key-box" id="spotify-auth-box">
+              <div class="card-head-row" style="margin-bottom:0.45rem;">
+                <strong style="font-size:0.82rem;">Spotify Premium (320 kbps)</strong>
+                <span id="sp-status-label" style="font-size:0.7rem;color:var(--text-secondary);">Chưa kết nối</span>
+              </div>
+              <div class="key-row">
+                <span class="key-dot" id="sp-key-dot" aria-hidden="true"></span>
+                <input id="sp-client-id-input" type="text" placeholder="Dán Spotify Client ID..." aria-label="Spotify Client ID" autocomplete="off" />
+                <button id="btn-sp-login" type="button" class="mini-pill">Đăng nhập</button>
+              </div>
+              <div id="sp-connected-actions" class="hidden" style="display:flex;gap:0.45rem;margin-top:0.55rem;">
+                <button id="btn-sp-import-liked" type="button" class="quartz-pill-btn" style="flex:1;justify-content:center;font-size:0.72rem;">Nạp nhạc đã thích</button>
+                <button id="btn-sp-logout" type="button" class="quartz-pill-btn" style="font-size:0.72rem;">Đăng xuất</button>
+              </div>
+            </div>
+
+            <div id="yt-key-box" class="key-box">
+              <div class="key-row">
+                <span class="key-dot" id="yt-key-dot" aria-hidden="true"></span>
+                <input id="yt-key-input" type="password" placeholder="Dán YouTube Data API v3 Key..." aria-label="YouTube Data API v3 Key" autocomplete="off" />
+                <button id="btn-save-yt-key" type="button" class="mini-pill">Lưu</button>
+              </div>
+            </div>
+
+            <label class="limiter-toggle">
+              <input type="checkbox" id="chk-official-audio" checked />
+              <span>Ưu tiên bản Official Audio sạch tiếng trên YouTube</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- SUB-PAGE 4: EVL WRAPPED (THỐNG KÊ GU NGHE) -->
+        <div id="settings-page-wrapped" class="settings-subpage">
+          <div class="subpage-header">
+            <button type="button" class="back-pill-btn" data-settings-back>‹ Cài đặt</button>
+            <h2>evl Wrapped</h2>
+            <span style="width:68px" aria-hidden="true"></span>
+          </div>
+
+          <div class="quartz-card settings-card wrapped-card">
+            <div class="wrapped-hero">
+              <span class="wrapped-eyebrow">GU NGHE CỦA CẬU</span>
+              <h3 class="wrapped-vibe" id="wrapped-top-genre">Đêm muộn 2AM</h3>
+              <div class="wrapped-stats-row">
+                <div class="stat-pill"><strong id="wrapped-total-plays">0</strong><span>Lượt nghe</span></div>
+                <div class="stat-pill"><strong id="wrapped-top-artist">—</strong><span>Ca sĩ tủ</span></div>
+              </div>
+            </div>
+
+            <div class="wrapped-section">
+              <span class="wrapped-eyebrow">NGHE NHIỀU NHẤT</span>
+              <ul id="wrapped-top-tracks" class="evl-track-list" role="list"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Floating Chrome: Quartz Mini-Player + 3-Tab Capsule Dock -->
+    <div class="bottom-chrome">
+      <div id="mini-player" class="evl-mini-player quartz-card" role="region" aria-label="Đang phát">
+        <div class="mini-progress-bar" aria-hidden="true"><div id="mini-progress-fill" class="mini-progress-fill"></div></div>
+        <button id="mini-open-btn" class="mini-info-btn" type="button" aria-label="Mở màn hình phát nhạc">
+          <img id="mini-cover" class="mini-cover" src="" alt="" />
+          <div class="mini-text">
+            <strong id="mini-title">blue</strong>
+            <span id="mini-artist">yung kai</span>
+          </div>
+        </button>
+        <div class="mini-actions">
+          <button id="mini-play-btn" class="mini-ctrl" type="button" aria-label="Phát hoặc tạm dừng">
+            <svg id="mini-icon-play" class="icon-md" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z" /></svg>
+            <svg id="mini-icon-pause" class="icon-md hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 5h3.8v14H6.5zm7.2 0h3.8v14h-3.8z" /></svg>
+          </button>
+          <button id="mini-next-btn" class="mini-ctrl" type="button" aria-label="Bài tiếp theo">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="currentColor"><path d="M13 12L4.5 6.5v11L13 12zM20.5 12L12 6.5v11L20.5 12z" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Signature evl 3-Tab Quartz Dock -->
+      <nav class="floating-dock quartz-card" aria-label="Điều hướng chính">
+        <div class="dock-indicator" id="dock-indicator" aria-hidden="true"></div>
+
+        <button class="dock-item active" data-view="home" type="button" aria-current="page">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            <polyline points="9 22 9 12 15 12 15 22" />
+          </svg>
+          <span>Trang chủ</span>
+        </button>
+
+        <button class="dock-item" data-view="library" type="button">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" />
+          </svg>
+          <span>Thư viện</span>
+        </button>
+
+        <button class="dock-item" data-view="settings" type="button">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+          <span>Cài đặt</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ==================== APPLE MUSIC NOW PLAYING SHEET (3-WAY HORIZONTAL SWIPE!) ==================== -->
+    <div id="now-playing-sheet" class="now-playing-sheet" aria-hidden="true" role="dialog" aria-label="Trình phát nhạc evl">
+      <!-- Immersive Album-Art Color-Blended Backdrop -->
+      <div class="sheet-art-backdrop" aria-hidden="true">
+        <img id="sheet-art-bg-1" class="sheet-art-img" src="" alt="" />
+        <img id="sheet-art-bg-2" class="sheet-art-img alt" src="" alt="" />
+        <div class="sheet-art-scrim"></div>
+      </div>
+
+      <!-- Top Grabber + Handwritten Brand + Quality Button -->
+      <div class="sheet-top">
+        <button id="btn-close-sheet" class="sheet-top-btn" type="button" aria-label="Thu gọn">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+
+        <div class="sheet-center-id">
+          <span class="sheet-brand-handwritten">evl</span>
+          <div class="swipe-dots" id="swipe-dots" aria-hidden="true">
+            <span class="swipe-dot" data-page-dot="0"></span>
+            <span class="swipe-dot active" data-page-dot="1"></span>
+            <span class="swipe-dot" data-page-dot="2"></span>
+          </div>
+        </div>
+
+        <div class="sheet-top-right">
+          <button id="btn-sleep-nowplaying" class="sheet-top-pill" type="button" aria-label="Hẹn giờ tắt nhạc" title="Hẹn giờ tắt nhạc">
+            <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+            <span id="sleep-pill-label" class="hidden">15:00</span>
+          </button>
+
+          <button id="btn-quality-sheet" class="sheet-quality-btn" type="button" aria-label="Thông tin chất lượng âm thanh" title="Chất lượng âm thanh & EQ">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M2 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0" />
+            </svg>
+            <span id="quality-btn-label">Hi-Fi</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Horizontal 3-Page Swipe Viewport: [0: Lyrics] — [1: Apple Music Player] — [2: Up Next Queue] -->
+      <div class="swipe-viewport" id="swipe-viewport">
+        <div class="swipe-track" id="swipe-track">
+          <!-- PAGE 0 (SWIPE RIGHT ->): SYNCED LYRICS -->
+          <div class="swipe-page page-lyrics" aria-label="Lời bài hát">
+            <div class="page-mini-head">
+              <img id="lyrics-cover-mini" class="mini-cover" src="" alt="" />
+              <div class="mini-text">
+                <strong id="lyrics-title-mini">blue</strong>
+                <span id="lyrics-status">evl Synced</span>
+              </div>
+              <button id="btn-share-lyrics" class="mini-pill" type="button" title="Xuất ảnh thẻ lời bài hát đăng Story">📸 Thẻ</button>
+              <button id="btn-refresh-lyrics" class="mini-pill" type="button">Tìm lời</button>
+            </div>
+            <div class="lyrics-scroll" id="lyrics-scroll" role="region" aria-live="polite"></div>
+          </div>
+
+          <!-- PAGE 1 (CENTER DEFAULT): APPLE MUSIC PLAYER -->
+          <div class="swipe-page page-player" aria-label="Đang phát">
+            <div class="apple-art-stage">
+              <div class="apple-artwork-card" id="apple-artwork-card">
+                <img id="polaroid-cover-img" src="" alt="Ảnh bìa bài hát" />
+                <div class="apple-art-sheen"></div>
+              </div>
+            </div>
+
+            <!-- Apple Music Title & Heart -->
+            <div class="track-meta">
+              <div class="track-headings">
+                <h2 id="track-title" class="track-title">blue</h2>
+                <p id="track-artist" class="track-artist">yung kai</p>
+              </div>
+              <div class="track-meta-btns">
+                <button id="btn-add-to-playlist" class="ctrl-btn xs subtle" type="button" aria-label="Thêm vào Playlist" title="Thêm vào Playlist">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </button>
+                <button id="btn-like" class="ctrl-btn subtle" type="button" aria-label="Yêu thích" aria-pressed="false">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Animated Wavy Progress Scrubber + Honest Quality Pill -->
+            <div class="progress-block">
+              <div class="scrubber-wrap wavy-scrubber">
+                <input id="seek-slider" class="evl-range wavy-range" type="range" min="0" max="100" step="0.1" value="0" aria-label="Tua thời gian bài hát" />
+                <canvas id="wavy-scrubber-canvas" class="wavy-canvas" aria-hidden="true"></canvas>
+              </div>
+              <div class="time-row">
+                <span id="time-current">0:00</span>
+                <button id="btn-quality-badge" class="quality-badge-btn" type="button" title="Chỉnh chất lượng âm thanh">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="11" height="11" aria-hidden="true">
+                    <path d="M2 12c2-4 4-4 6 0s4 4 6 0 4-4 6 0" />
+                  </svg>
+                  <span id="quality-text">Lossless</span>
+                </button>
+                <span id="time-total">0:00</span>
+              </div>
+            </div>
+
+            <!-- Airy Apple Music Transport Controls -->
+            <div class="controls-bar apple-controls">
+              <button id="btn-shuffle" class="ctrl-btn subtle" type="button" aria-label="Phát ngẫu nhiên" aria-pressed="false">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22" /><path d="m18 2 4 4-4 4" /><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2" /><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8" /><path d="m18 14 4 4-4 4" />
+                </svg>
+              </button>
+
+              <button id="btn-prev" class="ctrl-btn" type="button" aria-label="Bài trước">
+                <svg class="icon-lg" viewBox="0 0 24 24" fill="currentColor"><path d="M11 12L19.5 6.5v11L11 12zM3.5 12L12 6.5v11L3.5 12z" /></svg>
+              </button>
+
+              <button id="btn-play" class="ctrl-btn apple-play-btn" type="button" aria-label="Phát nhạc">
+                <svg id="icon-play" class="icon-xl" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v14l11-7-11-7z" /></svg>
+                <svg id="icon-pause" class="icon-xl hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M6.5 5h3.8v14H6.5zm7.2 0h3.8v14h-3.8z" /></svg>
+              </button>
+
+              <button id="btn-next" class="ctrl-btn" type="button" aria-label="Bài tiếp theo">
+                <svg class="icon-lg" viewBox="0 0 24 24" fill="currentColor"><path d="M13 12L4.5 6.5v11L13 12zM20.5 12L12 6.5v11L20.5 12z" /></svg>
+              </button>
+
+              <button id="btn-repeat" class="ctrl-btn subtle" type="button" aria-label="Lặp lại" aria-pressed="false">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Apple Music Volume Bar -->
+            <div class="volume-row">
+              <button id="btn-mute" class="vol-btn" type="button" aria-label="Tắt tiếng">
+                <svg class="icon-xs" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3z" /></svg>
+              </button>
+              <div class="scrubber-wrap apple-scrubber vol-scrubber">
+                <input id="volume-slider" class="evl-range" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Âm lượng" />
+                <div class="apple-track-bg"></div>
+                <div class="apple-track-fill" id="volume-fill" style="width: 80%"></div>
+              </div>
+              <svg class="icon-xs vol-max-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- PAGE 2 (SWIPE LEFT ->): UP NEXT QUEUE -->
+          <div class="swipe-page page-queue" aria-label="Danh sách phát tiếp theo">
+            <div class="page-mini-head">
+              <img id="queue-cover-mini" class="mini-cover" src="" alt="" />
+              <div class="mini-text">
+                <strong>Phát tiếp theo</strong>
+                <span id="queue-count-label">Hàng đợi nhạc của cậu</span>
+              </div>
+              <button id="btn-queue-shuffle" class="mini-pill" type="button">Trộn</button>
+            </div>
+            <ul id="up-next-list" class="evl-track-list queue-scroll" role="list"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Quick Tabs (also works alongside horizontal swipe!) -->
+      <div class="sheet-swipe-nav" role="tablist" aria-label="Chuyển màn hình phát nhạc">
+        <button type="button" class="swipe-nav-btn" data-swipe-page="0" role="tab" aria-selected="false">
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
+          <span>Lời nhạc</span>
+        </button>
+        <button type="button" class="swipe-nav-btn active" data-swipe-page="1" role="tab" aria-selected="true">
+          <span>Đang phát</span>
+        </button>
+        <button type="button" class="swipe-nav-btn" data-swipe-page="2" role="tab" aria-selected="false">
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>
+          <span>Tiếp theo</span>
+        </button>
+      </div>
+
+      <!-- Sleep Timer Quick Sheet right inside Now Playing! -->
+      <div id="sleep-popover" class="quality-popover quartz-card hidden" role="dialog" aria-label="Hẹn giờ tắt nhạc">
+        <div class="quality-pop-head">
+          <div>
+            <strong>Hẹn giờ tắt nhạc</strong>
+            <span id="sleep-countdown-display">Đang tắt</span>
+          </div>
+          <button id="btn-close-sleep" class="quartz-icon-btn sm" type="button" aria-label="Đóng">✕</button>
+        </div>
+        <div class="sleep-grid" role="radiogroup" aria-label="Chọn thời gian hẹn tắt">
+          <button type="button" class="sleep-opt active" data-sleep-min="0">Tắt</button>
+          <button type="button" class="sleep-opt" data-sleep-min="15">15 phút</button>
+          <button type="button" class="sleep-opt" data-sleep-min="30">30 phút</button>
+          <button type="button" class="sleep-opt" data-sleep-min="45">45 phút</button>
+          <button type="button" class="sleep-opt" data-sleep-min="60">60 phút</button>
+          <button type="button" class="sleep-opt" data-sleep-min="-1">Hết bài này</button>
+        </div>
+      </div>
+
+      <!-- Honest Audio Info & EQ Popover inside Now Playing -->
+      <div id="quality-popover" class="quality-popover quartz-card hidden" role="dialog" aria-label="Thông tin âm thanh và EQ">
+        <div class="quality-pop-head">
+          <div>
+            <strong>Âm thanh & EQ</strong>
+            <span id="quality-pop-sr">Nguồn đang phát</span>
+          </div>
+          <button id="btn-close-quality" class="quartz-icon-btn sm" type="button" aria-label="Đóng">✕</button>
+        </div>
+
+        <div id="quality-honest-banner" class="honest-banner">
+          <span class="honest-dot" id="honest-dot"></span>
+          <p id="honest-status-text">Đang kiểm tra nguồn âm thanh...</p>
+        </div>
+
+        <div class="quality-options" id="quality-options-list" role="radiogroup" aria-label="Chọn cấu hình EQ">
+          <button type="button" class="quality-opt active" data-quick-eq="hifi" role="radio" aria-checked="true">
+            <strong>Hi-Fi Balance</strong>
+            <span>Sáng rõ, cân bằng các dải tần</span>
+          </button>
+          <button type="button" class="quality-opt" data-quick-eq="spatial" role="radio" aria-checked="false">
+            <strong>Airy Presence</strong>
+            <span>Tăng độ sáng & chi tiết giọng hát</span>
+          </button>
+          <button type="button" class="quality-opt" data-quick-eq="bass" role="radio" aria-checked="false">
+            <strong>Deep Bass</strong>
+            <span>Tăng dải trầm ấm & lực hơn</span>
+          </button>
+          <button type="button" class="quality-opt" data-quick-eq="warm" role="radio" aria-checked="false">
+            <strong>Warm Vinyl</strong>
+            <span>Dịu nhẹ dải cao, ấm tai hơn</span>
+          </button>
+          <button type="button" class="quality-opt" data-quick-eq="balanced" role="radio" aria-checked="false">
+            <strong>Studio Flat</strong>
+            <span>Nguyên bản 100%, tắt can thiệp EQ</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Music Modal -->
+  <div id="add-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card quartz-card">
+      <div class="modal-head">
+        <h3 id="modal-title">Thêm nhạc vào evl</h3>
+        <button id="btn-close-modal" class="quartz-icon-btn" type="button" aria-label="Đóng">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="yt-modal-form" class="modal-section">
+        <label for="yt-modal-input">Dán link SoundCloud hoặc YouTube</label>
+        <div class="yt-bar">
+          <input id="yt-modal-input" type="url" placeholder="https://soundcloud.com/... hoặc https://youtu.be/..." autocomplete="off" />
+          <button type="submit" class="quartz-pill-btn primary-btn">Phát</button>
+        </div>
+      </form>
+
+      <div class="modal-divider"><span>hoặc</span></div>
+
+      <div class="modal-section">
+        <button id="btn-modal-upload" class="upload-zone" type="button">
+          <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          <strong>Chọn file FLAC / WAV / MP3</strong>
+          <span>Lossless thật 100% + chạy trực tiếp qua EQ 5 dải tần</span>
+        </button>
+        <button id="btn-modal-folder" class="quartz-pill-btn folder-btn" type="button">
+          Mở cả thư mục nhạc trong máy
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Playlist Picker Modal -->
+  <div id="playlist-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Chọn Playlist">
+    <div class="modal-card quartz-card">
+      <div class="modal-head">
+        <h3>Thêm vào Playlist</h3>
+        <button id="btn-close-pl-modal" class="quartz-icon-btn sm" type="button" aria-label="Đóng">✕</button>
+      </div>
+      <div id="pl-picker-list" class="quality-options"></div>
+      <form id="pl-create-form" class="yt-bar">
+        <input id="pl-new-name" type="text" placeholder="Tên playlist mới (vd: 2AM Suy)..." autocomplete="off" />
+        <button type="submit" class="quartz-pill-btn primary-btn">Tạo</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Hidden YouTube & SoundCloud Player Hosts -->
+  <div class="yt-hidden-host" aria-hidden="true"><div id="yt-player-host"></div></div>
+  <div class="yt-hidden-host" aria-hidden="true"><iframe id="sc-player-iframe" title="SoundCloud Audio Player" allow="autoplay" src="about:blank"></iframe></div>
+
+  <script type="module" src="app.js?v=4"></script>
+</body>
+</html>
